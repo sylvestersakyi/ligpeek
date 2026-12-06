@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="LigPeek">
+  <rect width="48" height="48" rx="10" fill="#163d38"/>
+  <path d="M8 12v13c0 8 5 13 13 13 6 0 10-3 13-8" fill="none" stroke="#fff9e7" stroke-width="4" stroke-linecap="round"/>
+  <path d="m30 7 9 5v10l-9 5-9-5V12Z" fill="none" stroke="#f6b551" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="m16 28 3-3" stroke="#fff9e7" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

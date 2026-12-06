@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LigPeek</title><link rel="icon" href="__LIGPEEK_ICON__"><link rel="stylesheet" href="assets/player.css">
+</head>
+<body>
+<header class="mast">
+  <div class="identity"><span class="brand"><img width="28" height="28" src="__LIGPEEK_ICON__" alt="">LigPeek</span><h1 id="title">Contact player</h1></div>
+  <!--LOCAL-ACTIONS--><button id="methodsBtn" class="quiet">Methods &amp; credits</button>
+</header>
+<main>
+<div class="views">
+  <section class="diagram-panel" aria-labelledby="diagramHeading">
+    <div class="panel-head"><h2 id="diagramHeading">Ligand interactions</h2><div class="options"><label>Ligand atom <select id="atom"><option value="">All atoms</option></select></label><label class="check"><input type="checkbox" id="numbers">Atom numbers</label></div></div>
+    <div class="svg-box"><svg id="diagram" aria-label="Fixed 2D ligand diagram with receptor contacts" viewBox="0 0 800 490" xmlns="http://www.w3.org/2000/svg"><g id="contours"></g><g id="edges"></g><g id="ligand" transform="translate(118.8 63.7) scale(.74)"><!--LIGAND--></g><g id="markers" pointer-events="none"></g><g id="residueLabels"></g><g id="annotation" pointer-events="none"></g></svg></div>
+    <div id="legend" class="legend" role="group" aria-label="Visible interaction types"></div>
+  </section>
+  <section class="pocket-panel" aria-labelledby="pocketHeading">
+    <div class="panel-head"><h2 id="pocketHeading">3D binding pocket</h2><div class="pocket-controls"><label>Receptor <select id="receptorStyle"><option value="ball-stick">Ball and stick</option><option value="trace">Backbone trace</option><option value="cartoon">Cartoon</option><option value="spacefill">Space-filling</option></select></label><button class="dark-button" id="home">Reset view</button></div></div>
+    <div class="viewport"><canvas id="pocket" aria-label="Mol* 3D binding pocket, drag to rotate"></canvas><span id="ligandPick" class="pick-label" hidden></span><span id="receptorPick" class="pick-label partner" hidden></span><p id="pocketError" hidden></p></div>
+    <div class="pocket-foot"><span><i class="dot ligand-dot"></i>Ligand</span><span><i class="dot protein-dot"></i>Receptor</span><span class="drag-hint">Drag to rotate · scroll to zoom</span></div>
+  </section>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="analysis-grid">
+<section class="timeline-panel" aria-labelledby="timelineHeading">
+  <div class="panel-head"><h2 id="timelineHeading">Contact timeline</h2><button id="change" class="action" disabled>Next contact change <span aria-hidden="true">→</span></button></div>
+  <div class="transport" aria-label="Playback">
+    <div class="transport-buttons"><button id="play" class="primary" aria-label="Play"><span id="playIcon" aria-hidden="true">▶</span><span id="playText">Play</span></button><button class="step" id="prev" aria-label="Previous frame" title="Previous frame (left arrow)">‹</button><button class="step" id="next" aria-label="Next frame" title="Next frame (right arrow)">›</button>
+    <label class="speed"><span class="sr">Playback speed</span><select id="speed"><option value="2">2 fps</option><option value="6" selected>6 fps</option><option value="12">12 fps</option><option value="24">24 fps</option></select></label></div>
+    <details class="interval"><summary id="windowLabel">Frame interval</summary><form id="windowForm"><label>Units <select id="intervalUnit"><option value="frame">Frames</option><option value="ps">Time (ps)</option></select></label><label><span id="firstLabel">First frame</span> <input id="first" type="number" required></label><label><span id="lastLabel">Last frame</span> <input id="last" type="number" required></label><button>Apply</button><button type="button" id="full">Full range</button></form></details>
+  </div>
+  <div class="time-grid">
+    <div class="position"><b id="clock" aria-label="Simulation time">—</b><span>Frame <b id="frameNo">—</b></span></div>
+    <div class="scrubber"><label for="slider" class="sr">Trajectory position</label><input id="slider" type="range" min="0" max="0" value="0" step="1"><i class="playhead" aria-hidden="true"></i></div><span class="percent occupancy" title="Fraction of saved samples with a contact">Occ.</span>
+  </div>
+  <div id="tracks"></div><div class="axis-row"><div class="axis" id="axis"></div></div>
+  <p id="timelineHint" class="hint"></p>
+</section>
+<section class="inspector" aria-labelledby="contactsHeading"><div class="panel-head"><h2 id="contactsHeading">Contacts in this frame</h2><output id="count"></output></div><div id="detail" hidden></div><div id="activeList"></div></section>
+</div>
+<noscript>This player needs JavaScript to display the trajectory.</noscript>
+</main>
+<dialog id="methods"><div class="panel-head"><h2>Methods &amp; credits</h2><button id="closeMethods" aria-label="Close methods">Close</button></div><div class="methods-body" id="methodBody"></div><div class="methods-body" id="projectNotices"><!--PROJECT-NOTICES--></div></dialog>
+<script id="manifest" type="application/json">__MANIFEST__</script>
+<!--OFFLINE-DATA-->
+<script src="assets/pocket.js" defer></script><script src="assets/player.js" defer></script>
+</body></html>

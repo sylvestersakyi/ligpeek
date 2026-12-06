@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>LigPeek · Ligand atom review</title><link rel="icon" href="__LIGPEEK_ICON__">
+    <style>
+      :root {
+        font-family: Helvetica, Arial, sans-serif;
+        color: #142e38;
+        background: #f3f6f6;
+        --accent: #007769;
+        --line: #d1dddf;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1550px;
+        margin: auto;
+        padding: clamp(16px, 3vw, 48px);
+      }
+      header {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 21px;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 45px);
+        letter-spacing: -0.045em;
+        margin: 0 0 7px;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.025em;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .sub,
+      .hint,
+      footer {
+        color: #4b6269;
+      }
+      .sub {
+        font-size: 15px;
+      }
+      .hint {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select {
+        padding: 7px 10px;
+        border: 1px solid #b4c5c8;
+        border-radius: 5px;
+        background: white;
+        color: #173942;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #008d80;
+        outline-offset: 2px;
+      }
+      button {
+        cursor: pointer;
+      }
+      input {
+        accent-color: var(--accent);
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      label {
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .selection {
+        padding: 15px 20px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px 25px;
+        background: #e7f3f0;
+        border: 1px solid #bfdbd5;
+        border-radius: 8px;
+      }
+      .selection strong {
+        font-size: 14px;
+      }
+      .selection output {
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .panels {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 16px 0;
+      }
+      .panel {
+        overflow: hidden;
+        min-width: 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 15px 17px;
+        border-bottom: 1px solid #edf2f2;
+        min-height: 60px;
+      }
+      .panel-body {
+        margin: auto 0;
+      }
+      .panel-body svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .panel-foot {
+        padding: 10px 16px;
+        border-top: 1px solid #edf2f2;
+      }
+      .atom-target {
+        fill: transparent;
+        stroke: transparent;
+        stroke-width: 2;
+        cursor: pointer;
+      }
+      .atom-target.active {
+        fill: #08a48d29;
+        stroke: #007266;
+      }
+      .atom-target:hover {
+        stroke: #369a8f;
+      }
+      #pose {
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+      }
+      #pose:active {
+        cursor: grabbing;
+      }
+      #pose [data-atom] {
+        cursor: pointer;
+      }
+      #pose line {
+        pointer-events: none;
+      }
+      #readout {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .metric {
+        padding: 14px 17px;
+        border-right: 1px solid var(--line);
+      }
+      .metric:last-child {
+        border: 0;
+      }
+      .metric span {
+        display: block;
+        color: #496169;
+        font-size: 12px;
+        margin-bottom: 6px;
+      }
+      .metric b {
+        font-size: 15px;
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+      }
+      footer {
+        margin-top: 14px;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 840px) {
+        .panels {
+          grid-template-columns: 1fr;
+        }
+        #readout {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        header {
+          align-items: start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div style="display:flex;align-items:center;gap:7px"><img width="28" height="28" src="__LIGPEEK_ICON__" alt="">LigPeek</div><h1>Ligand atom review</h1>
+          <p class="sub" id="identity"></p>
+        </div>
+        <p class="hint" id="pose-time"></p>
+      </header>
+      <div class="selection">
+        <label
+          ><strong>Selected atom</strong>
+          <select id="atom" aria-label="Selected ligand atom"></select
+        ></label>
+        <output id="atom-info" aria-live="polite"></output>
+      </div>
+      <div class="panels">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Ligand drawing</h2>
+            <label id="h-label"><input type="checkbox" id="hydrogens" /> Show hydrogens</label>
+          </div>
+          <div class="panel-body">
+            <div id="skeleton"><!--SKELETON--></div>
+            <div id="explicit" hidden><!--EXPLICIT--></div>
+          </div>
+          <div class="panel-foot hint">
+            Numbers follow the SDF atom order, starting at 1. Select an atom in either view.
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Bound pose</h2>
+            <div class="tools">
+              <label><input type="checkbox" id="pocket" checked /> Binding pocket</label
+              ><button id="reset" type="button">Reset view</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <svg
+              id="pose"
+              viewBox="0 0 760 490"
+              role="img"
+              aria-label="Rotatable three-dimensional ligand pose"
+              tabindex="0"
+            ></svg>
+          </div>
+          <div class="panel-foot hint">
+            Drag or use the arrow keys to rotate. Scroll or use + and − to zoom.
+          </div>
+        </section>
+      </div>
+      <div id="readout">
+        <div class="metric"><span>Mapped atoms</span><b id="mapped"></b></div>
+        <div class="metric"><span>Saved frames</span><b id="frames"></b></div>
+        <div class="metric"><span>Trajectory times</span><b id="times"></b></div>
+        <div class="metric"><span>Correspondence</span><b id="method"></b></div>
+      </div>
+      <footer>
+        <p id="sources"></p>
+        <p id="hydrogen-note"></p>
+      </footer>
+    </main>
+    <script type="application/json" id="review-data">
+      /*REVIEW_DATA*/
+    </script>
+    <script>
+      "use strict";
+      const data = JSON.parse(document.getElementById("review-data").textContent);
+      const get = (id) => document.getElementById(id);
+      const fmt = (n) =>
+        Number(n.toPrecision(8)).toLocaleString("en-US", { maximumFractionDigits: 7 });
+      const table = new Map(data.atoms.map((a) => [a.sdf_atom, a]));
+      const svg = get("pose");
+      const elementColors = {
+        C: "#365b65",
+        O: "#d34e41",
+        N: "#396dc1",
+        S: "#b48214",
+        F: "#319a65",
+        Cl: "#319a65",
+        Br: "#9c4236",
+        H: "#c4d2d5",
+        P: "#bc743b",
+      };
+      const hasH = data.atoms.some((a) => a.element === "H");
+      let tilt = 0,
+        turn = 0,
+        zoom = 1;
+      let selected = (data.atoms.find((a) => a.element === "O") || data.atoms[0]).sdf_atom;
+      function text(id, value) {
+        get(id).textContent = value;
+      }
+      text(
+        "identity",
+        data.ligand + " · " + data.resname + " · chain " + data.chain + " · residue " + data.resid,
+      );
+      text(
+        "pose-time",
+        "First saved frame" +
+          (data.frames.first_ps === null ? "" : " · " + fmt(data.frames.first_ps) + " ps"),
+      );
+      text(
+        "mapped",
+        data.atoms.length + " · " + data.atoms.filter((a) => a.element !== "H").length + " heavy",
+      );
+      text("frames", data.frames.count.toLocaleString("en-US"));
+      text(
+        "times",
+        data.frames.first_ps === null || data.frames.last_ps === null
+          ? "Unspecified"
+          : fmt(data.frames.first_ps) + " to " + fmt(data.frames.last_ps) + " ps",
+      );
+      text("method", data.method);
+      text(
+        "sources",
+        "Structure: " +
+          data.files.structure +
+          " · Topology: " +
+          data.files.topology +
+          " · Trajectory: " +
+          data.files.trajectory +
+          " · Ligand: " +
+          data.files.ligand,
+      );
+      text("hydrogen-note", data.hydrogen_note);
+      get("h-label").hidden = !hasH;
+      for (const a of data.atoms) {
+        get("atom").add(new Option(a.element + " · SDF " + a.sdf_atom, String(a.sdf_atom)));
+      }
+      const r = data.view_rotation;
+      function orient(x) {
+        return [0, 1, 2].map((j) => x[0] * r[0][j] + x[1] * r[1][j] + x[2] * r[2][j]);
+      }
+      const primary = data.atoms.map((a) => ({ ...a, v: orient(a.xyz) }));
+      const neighbors = data.pocket_atoms.map((a) => ({ ...a, v: orient(a.xyz) }));
+      const radius = Math.max(2, ...primary.map((a) => Math.hypot(...a.v)));
+      function project(v) {
+        const x = Math.cos(turn) * v[0] + Math.sin(turn) * v[2];
+        const z = -Math.sin(turn) * v[0] + Math.cos(turn) * v[2];
+        const y = Math.cos(tilt) * v[1] - Math.sin(tilt) * z;
+        const scale = (174 * zoom) / radius;
+        return [380 + scale * x, 245 - scale * y, Math.sin(tilt) * v[1] + Math.cos(tilt) * z];
+      }
+      function node(kind, attrs) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", kind);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+        return el;
+      }
+      function line(a, b, color, width) {
+        return node("line", {
+          x1: a[0],
+          y1: a[1],
+          x2: b[0],
+          y2: b[1],
+          stroke: color,
+          "stroke-width": width,
+          "stroke-linecap": "round",
+        });
+      }
+      function circle(p, radius, color, attrs = {}) {
+        return node("circle", { cx: p[0], cy: p[1], r: radius, fill: color, ...attrs });
+      }
+      function paint() {
+        const layer = document.createDocumentFragment();
+        if (get("pocket").checked) {
+          const pts = neighbors.map((a) => project(a.v));
+          for (const [i, j] of data.pocket_bonds)
+            layer.append(line(pts[i], pts[j], "#d7e0e2", 1.5));
+          for (const [i, a] of neighbors.entries()) {
+            const dot = circle(pts[i], 2.2, "#b9c8cc");
+            const title = node("title", {});
+            title.textContent = a.label;
+            dot.append(title);
+            layer.append(dot);
+          }
+        }
+        const lig = new Map();
+        for (const a of primary) {
+          if (a.element !== "H" || get("hydrogens").checked)
+            lig.set(a.sdf_atom, { a, p: project(a.v) });
+        }
+        const shapes = [];
+        for (const [i, j] of data.ligand_bonds) {
+          if (!lig.has(i) || !lig.has(j)) continue;
+          const a = lig.get(i).p,
+            b = lig.get(j).p;
+          shapes.push([(a[2] + b[2]) / 2 - 0.01, line(a, b, "#526e76", 3.4)]);
+        }
+        for (const [i, item] of lig) {
+          const { a, p } = item;
+          const dot = circle(
+            p,
+            a.element === "H" ? 4.5 : 6.5,
+            elementColors[a.element] || "#83558b",
+            { "data-atom": i, stroke: "#fff", "stroke-width": 1 },
+          );
+          const title = node("title", {});
+          title.textContent = a.atom_name + " · SDF " + i;
+          dot.append(title);
+          shapes.push([p[2], dot]);
+        }
+        shapes.sort((a, b) => a[0] - b[0]).forEach((item) => layer.append(item[1]));
+        if (lig.has(selected)) {
+          const p = lig.get(selected).p;
+          layer.append(
+            circle(p, 12, "none", {
+              stroke: "#007266",
+              "stroke-width": 2.8,
+              "pointer-events": "none",
+            }),
+          );
+          const label = node("text", {
+            x: p[0] + 17,
+            y: p[1] - 10,
+            fill: "#15564e",
+            "font-size": 17,
+            "font-weight": 700,
+            stroke: "white",
+            "stroke-width": 4,
+            "paint-order": "stroke",
+            "pointer-events": "none",
+          });
+          label.textContent = lig.get(selected).a.atom_name;
+          layer.append(label);
+        }
+        svg.replaceChildren(layer);
+      }
+      function update() {
+        const a = table.get(selected);
+        get("atom").value = String(selected);
+        get("skeleton").hidden = get("hydrogens").checked;
+        get("explicit").hidden = !get("hydrogens").checked;
+        for (const point of document.querySelectorAll(".atom-target"))
+          point.classList.toggle("active", Number(point.dataset.atom) === selected);
+        text(
+          "atom-info",
+          a.atom_name +
+            " · " +
+            a.element +
+            " · SDF #" +
+            selected +
+            " · topology index " +
+            a.topology_index +
+            " (0-based)",
+        );
+        paint();
+      }
+      function choose(i) {
+        selected = i;
+        if (table.get(i).element === "H") get("hydrogens").checked = true;
+        update();
+      }
+      get("atom").onchange = (e) => choose(Number(e.target.value));
+      for (const id of ["skeleton", "explicit"])
+        get(id).addEventListener("click", (e) => {
+          if (e.target.dataset.atom) choose(Number(e.target.dataset.atom));
+        });
+      get("hydrogens").onchange = () => {
+        if (!get("hydrogens").checked && table.get(selected).element === "H")
+          selected = (data.atoms.find((a) => a.element !== "H") || data.atoms[0]).sdf_atom;
+        update();
+      };
+      get("pocket").onchange = paint;
+      get("reset").onclick = () => {
+        tilt = 0;
+        turn = 0;
+        zoom = 1;
+        paint();
+      };
+      let drag = null;
+      svg.onpointerdown = (e) => {
+        drag = { x: e.clientX, y: e.clientY, turn, tilt, moved: false, i: e.target.dataset.atom };
+        svg.setPointerCapture(e.pointerId);
+      };
+      svg.onpointermove = (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x,
+          dy = e.clientY - drag.y;
+        if (Math.hypot(dx, dy) > 3) drag.moved = true;
+        if (drag.moved) {
+          turn = drag.turn + dx * 0.013;
+          tilt = drag.tilt + dy * 0.013;
+          paint();
+        }
+      };
+      svg.onpointerup = () => {
+        if (drag && !drag.moved && drag.i) choose(Number(drag.i));
+        drag = null;
+      };
+      svg.onpointercancel = () => {
+        drag = null;
+      };
+      function zoomBy(f) {
+        zoom = Math.min(3, Math.max(0.4, zoom * f));
+        paint();
+      }
+      svg.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          zoomBy(e.deltaY < 0 ? 1.1 : 1 / 1.1);
+        },
+        { passive: false },
+      );
+      svg.onkeydown = (e) => {
+        switch (e.key) {
+          case "ArrowLeft":
+            turn -= 0.12;
+            break;
+          case "ArrowRight":
+            turn += 0.12;
+            break;
+          case "ArrowUp":
+            tilt -= 0.12;
+            break;
+          case "ArrowDown":
+            tilt += 0.12;
+            break;
+          case "+":
+          case "=":
+            zoomBy(1.1);
+            break;
+          case "-":
+            zoomBy(1 / 1.1);
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+        paint();
+      };
+      update();
+    </script>
+  </body>
+</html>

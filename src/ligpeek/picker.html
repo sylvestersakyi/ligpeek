@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open trajectory · LigPeek</title><link rel="stylesheet" href="/ui/player.css"><link rel="icon" href="__LIGPEEK_ICON__"></head><body>
+<header class="mast"><div class="identity"><span class="brand"><img width="28" height="28" src="__LIGPEEK_ICON__" alt="">LigPeek</span><h1>Open trajectory</h1></div></header>
+<main class="picker"><form id="upload"><fieldset><legend>Simulation files</legend>
+<label>Coordinate structure<input type="file" name="structure" accept=".pdb,.gro,.ent" required></label>
+<label>Separate topology <small>Optional for a bonded structure</small><input type="file" name="topology" accept=".psf,.prmtop,.parm7,.tpr"></label>
+<label>Trajectory<input type="file" name="trajectory" accept=".xtc,.dcd,.trr,.pdb" required></label>
+<label>Ligand chemistry <small>One molecule in SDF format</small><input type="file" name="ligand_sdf" accept=".sdf" required></label></fieldset>
+<fieldset><legend>Ligand and frames</legend>
+<label>Ligand selection <small>Optional for a unique match. For multiple copies, use a selection such as resindex 5.</small><input name="select" type="text"></label>
+<label>Confirmed atom map <small>Optional CSV with sdf_atom and topology_index</small><input type="file" name="atom_map" accept=".csv"></label>
+<div class="frame-fields"><label>First frame<input name="start" type="number" min="0" placeholder="0"></label><label>Stop before<input name="stop" type="number" min="1" placeholder="End"></label><label>Stride<input name="stride" type="number" min="1" placeholder="1"></label></div>
+<label>Player title <small>Optional</small><input name="title" type="text"></label></fieldset>
+<button class="primary">Build player</button><p id="status" role="status"></p></form></main>
+<script>
+const form = document.querySelector("form"), status = document.querySelector("#status");
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  status.textContent = "Reading files and measuring contacts. Keep this tab open.";
+  try {
+    const result = await fetch("/analyze", {method:"POST", headers:{"X-Viewer-Token":{{ token|tojson }}}, body:new FormData(form)});
+    const data = await result.json();
+    if (!result.ok) throw new Error(data.error || "The analysis failed.");
+    location.assign(data.url);
+  } catch (error) { status.textContent = error.message.includes("--atom-map") ? error.message + " Use the Confirmed atom map field above." : error.message; button.disabled = false; }
+};
+</script></body></html>

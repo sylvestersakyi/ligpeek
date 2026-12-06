@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LigPeek | Contact measurements</title><link rel="icon" href="__LIGPEEK_ICON__">
+<style>
+:root{font:16px/1.5 Helvetica,Arial,sans-serif;color:#153b3d;background:#f5f8f7}
+*{box-sizing:border-box}body{max-width:1160px;margin:auto;padding:clamp(14px,4vw,48px)}
+h1{font-size:clamp(1.7rem,4vw,2.65rem);line-height:1.12;margin:0.4em 0 0.1em}
+h2{margin:1.35rem 0 .3rem;font-size:1.35rem}p{margin:.25rem 0 .8rem}
+main,header{margin-bottom:1.1rem}a{color:#085d65;margin-right:1.1em}
+section,.panel{background:white;border:1px solid #cfdfdc;border-radius:8px;padding:1rem 1.15rem;margin:1rem 0}
+.controls,nav{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem}
+label{font-weight:600}select,button{font:inherit;color:inherit;border:1px solid #8ea7a5;background:#fff;border-radius:4px;padding:.28rem .5rem}
+button:disabled{opacity:.46}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:.43rem .55rem;text-align:left;border-bottom:1px solid #dae4e2;vertical-align:top}
+th{font-size:.85rem;color:#46605f;background:#f2f6f5}.scroll{overflow:auto}
+small,#count{color:#425a5b}nav{margin:.7rem 0}.flag{color:#854808}
+</style>
+<header><div style="display:flex;align-items:center;gap:7px"><img width="28" height="28" src="__LIGPEEK_ICON__" alt="">LigPeek</div><h1 id="title">Contact measurements</h1><p id="scope"></p>
+<div><a href="contacts.csv">Per-frame contacts (CSV)</a><a href="events.csv">Contact runs (CSV)</a><a href="frames.csv">Frames (CSV)</a><a href="atom-map.csv">Atom map (CSV)</a><a href="analysis.json">Methods (JSON)</a></div></header>
+<main><section aria-labelledby="overview"><h2 id="overview">Interactions in this segment</h2><div class="scroll"><table>
+<thead><tr><th>Interaction</th><th>Frames with a match</th><th>Atom or ring observations</th></tr></thead><tbody id="totals"></tbody></table></div><p class="flag" id="missing" hidden></p></section>
+<section aria-labelledby="runs-title"><h2 id="runs-title">Contact runs</h2>
+<p>A run spans consecutive analyzed frames with the same ligand feature, receptor atoms and interaction rule. The first and last times are observed endpoints.</p>
+<div class="controls"><label>Ligand SDF atom <select id="atom"><option value="">All atoms</option></select></label>
+<label>Interaction <select id="type"><option value="">All interactions</option></select></label></div>
+<nav aria-label="Table pages"><button id="prev">Previous</button><button id="next">Next</button><span id="count" aria-live="polite"></span></nav>
+<div class="scroll"><table><thead><tr><th>Interaction</th><th>Ligand SDF atoms</th><th>Receptor partner</th><th>Source frames</th><th>Time (ps)</th><th>Samples</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="limit" hidden></p></section></main>
+<script type="application/json" id="dataset">__ANALYSIS_DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('dataset').textContent);
+const s=data.summary, el=id=>document.getElementById(id);
+const names={'hydrogen-bond':'Hydrogen bond','hydrophobic':'Hydrophobic contact','salt-bridge':'Salt bridge','pi-stacking':'π-stacking'};
+function addRow(t,values){const row=t.insertRow();for(const value of values)row.insertCell().textContent=value;}
+function span(first,last){return first===''||last===''?'unavailable':first===last?first:first+' to '+last;}
+el('title').textContent=data.name+' contact measurements';
+const timeWindow=s.first_time_ps===null||s.last_time_ps===null?'time unavailable':span(s.first_time_ps,s.last_time_ps)+' ps';
+el('scope').textContent=s.frames_analyzed+' analyzed frames · '+timeWindow+' · source stride '+s.stride;
+for(const [k,label] of Object.entries(names)){addRow(el('totals'),[label,s.frames_by_type[k]+' / '+s.frames_analyzed,s.observations_by_type[k]]);el('type').add(new Option(label,k));}
+for(const [i,n] of data.atoms)el('atom').add(new Option(i+' · '+n,i));
+if(data.missing.length){el('missing').hidden=false;el('missing').textContent='Ligand donor hydrogen coordinates are unavailable at SDF atoms '+data.missing.join(', ')+'. Ligand-donor observations at those sites are incomplete.';}
+if(data.runs.length<s.contact_runs){el('limit').hidden=false;el('limit').textContent='The table includes the first '+data.runs.length+' completed runs. The CSV contains all '+s.contact_runs+'.';}
+let page=0;const size=30;
+function show(){const atom=el('atom').value,type=el('type').value;
+  const rows=data.runs.filter(r=>(!type||r[0]===type)&&(!atom||r[2].split(' ').includes(atom)||r[15]===atom));
+  const start=page*size;el('rows').replaceChildren();
+  for(const r of rows.slice(start,start+size)){
+    const residue=(r[4]||r[5]? (r[4]||r[5])+' / ':'')+r[6]+' '+r[7]+r[8];
+    addRow(el('rows'),[names[r[0]]+(r[1]==='atom-pair'?'':' · '+r[1]),r[2]+' ('+r[3]+')',residue+' · '+r[9],span(r[10],r[11]),span(r[12],r[13]),r[14]]);
+  }
+  el('count').textContent=rows.length?(start+1)+'–'+Math.min(start+size,rows.length)+' of '+rows.length+' runs':'No matching runs';
+  el('prev').disabled=page===0;el('next').disabled=start+size>=rows.length;
+}
+el('atom').onchange=el('type').onchange=()=>{page=0;show();};
+el('prev').onclick=()=>{page--;show();};el('next').onclick=()=>{page++;show();};show();
+</script></html>

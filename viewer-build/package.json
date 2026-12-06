@@ -1,0 +1,17 @@
+{
+  "name": "ligpeek-pocket",
+  "version": "0.4.0-alpha.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test:browser": "node ../tests/player-browser.cjs"
+  },
+  "dependencies": {
+    "molstar": "5.13.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.2"
+  }
+}

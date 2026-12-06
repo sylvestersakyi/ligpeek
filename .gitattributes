@@ -1,0 +1,3 @@
+# Review the Mol* adapter in viewer-build/pocket.js. Preserve the generated bundle and license texts verbatim.
+src/ligpeek/assets/pocket.js -diff -whitespace linguist-generated=true
+src/ligpeek/assets/third-party-notices.txt -whitespace
