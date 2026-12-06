@@ -1,12 +1,8 @@
 # <img src="src/ligpeek/assets/ligpeek.svg" width="38" height="38" alt=""> LigPeek
 
-[**Try the demo**](https://sylvestersakyi.github.io/ligpeek/) · [**Analyze your own trajectory**](#open-your-own-trajectory)
+LigPeek gives you a 2D view of which receptor residues your ligand contacts during a molecular dynamics (MD) simulation. Press **Play** or drag the timeline to see when contacts form and disappear. You can then jump to a frame of interest and see exactly what to look for in the 3D trajectory.
 
-A quick look at who your ligand is contacting during MD.
-
-**Try it with TYK2.** Select ligand atom **17**, then click **Next contact change**. At **4 ps** the ligand forms a hydrogen bond to the backbone oxygen of **Val981**. Click the contact to inspect its geometry. The demo contains all 5,000 production frames.
-
-Play a fixed 2D ligand interaction diagram alongside a synchronized Mol* 3D pocket. Pick a ligand atom to see which receptor atoms it contacts, when those contacts coexist, and where a contact is lost. Each view reads the same saved trajectory frame.
+[**Try the demo**](https://sylvestersakyi.github.io/ligpeek/) · [**Analyze your own trajectory**](https://github.com/sylvestersakyi/ligpeek#open-your-own-trajectory)
 
 ## Open your own trajectory
 
