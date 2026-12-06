@@ -9,6 +9,14 @@ import shutil
 from ligpeek.offline import render_player, source_manifest, write_offline
 
 
+PREVIEW_TITLE = "LigPeek | Explore protein–ligand contacts in 2D"
+PREVIEW_DESCRIPTION = (
+    "See which residues contact your ligand as a molecular dynamics trajectory plays. "
+    "Explore the full 10 ns TYK2 demo in 2D and 3D."
+)
+DEMO_URL = "https://sylvestersakyi.github.io/ligpeek/"
+
+
 def build(bundle, output):
     page = (bundle / "index.html").read_text()
     manifest = source_manifest(page)
@@ -39,9 +47,22 @@ def build(bundle, output):
         '<nav class="local-actions"><a href="https://github.com/sylvestersakyi/ligpeek#open-your-own-trajectory">'
         'Analyze your own trajectory</a><button type="button" id="downloadRange">Export interval</button></nav>'
     )
-    (output / "index.html").write_text(
-        render_player(page, manifest).replace("<!--LOCAL-ACTIONS-->", actions)
-    )
+    preview = Path(__file__).with_name("ligpeek-preview.png")
+    shutil.copyfile(preview, output / preview.name)
+    share_head = f"""<title>{PREVIEW_TITLE}</title>
+<meta name="description" content="{PREVIEW_DESCRIPTION}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LigPeek">
+<meta property="og:url" content="{DEMO_URL}">
+<meta property="og:title" content="{PREVIEW_TITLE}">
+<meta property="og:description" content="{PREVIEW_DESCRIPTION}">
+<meta property="og:image" content="{DEMO_URL}{preview.name}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="LigPeek showing the TYK2 ligand contact diagram beside the 3D binding pocket.">
+"""
+    site = render_player(page, manifest).replace("<!--LOCAL-ACTIONS-->", actions)
+    (output / "index.html").write_text(site.replace("<title>LigPeek</title>", share_head))
     stream = io.BytesIO()
     write_offline(bundle, stream, first=0, last=0)
     shell = stream.getvalue().decode()

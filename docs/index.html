@@ -2,11 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LigPeek</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMaWdQZWVrIj4KICA8cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMCIgZmlsbD0iIzE2M2QzOCIvPgogIDxwYXRoIGQ9Ik04IDEydjEzYzAgOCA1IDEzIDEzIDEzIDYgMCAxMC0zIDEzLTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjllNyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJtMzAgNyA5IDV2MTBsLTkgNS05LTVWMTJaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNmI1NTEiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0ibTE2IDI4IDMtMyIgc3Ryb2tlPSIjZmZmOWU3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo="><link rel="stylesheet" href="assets/player.css">
+<title>LigPeek | Explore protein–ligand contacts in 2D</title>
+<meta name="description" content="See which residues contact your ligand as a molecular dynamics trajectory plays. Explore the full 10 ns TYK2 demo in 2D and 3D.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LigPeek">
+<meta property="og:url" content="https://sylvestersakyi.github.io/ligpeek/">
+<meta property="og:title" content="LigPeek | Explore protein–ligand contacts in 2D">
+<meta property="og:description" content="See which residues contact your ligand as a molecular dynamics trajectory plays. Explore the full 10 ns TYK2 demo in 2D and 3D.">
+<meta property="og:image" content="https://sylvestersakyi.github.io/ligpeek/ligpeek-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="LigPeek showing the TYK2 ligand contact diagram beside the 3D binding pocket.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMaWdQZWVrIj4KICA8cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMCIgZmlsbD0iIzE2M2QzOCIvPgogIDxwYXRoIGQ9Ik04IDEydjEzYzAgOCA1IDEzIDEzIDEzIDYgMCAxMC0zIDEzLTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjllNyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJtMzAgNyA5IDV2MTBsLTkgNS05LTVWMTJaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNmI1NTEiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0ibTE2IDI4IDMtMyIgc3Ryb2tlPSIjZmZmOWU3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo="><link rel="stylesheet" href="assets/player.css">
 </head>
 <body>
 <header class="mast">
-  <div class="identity"><span class="brand"><img width="28" height="28" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMaWdQZWVrIj4KICA8cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMCIgZmlsbD0iIzE2M2QzOCIvPgogIDxwYXRoIGQ9Ik04IDEydjEzYzAgOCA1IDEzIDEzIDEzIDYgMCAxMC0zIDEzLTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjllNyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJtMzAgNyA5IDV2MTBsLTkgNS05LTVWMTJaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNmI1NTEiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0ibTE2IDI4IDMtMyIgc3Ryb2tlPSIjZmZmOWU3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="">LigPeek</span><h1 id="title">Contact player</h1></div>
+  <div class="identity"><span class="brand"><img width="28" height="28" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJMaWdQZWVrIj4KICA8cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMCIgZmlsbD0iIzE2M2QzOCIvPgogIDxwYXRoIGQ9Ik04IDEydjEzYzAgOCA1IDEzIDEzIDEzIDYgMCAxMC0zIDEzLTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZjllNyIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8cGF0aCBkPSJtMzAgNyA5IDV2MTBsLTkgNS05LTVWMTJaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmNmI1NTEiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0ibTE2IDI4IDMtMyIgc3Ryb2tlPSIjZmZmOWU3IiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=" alt="">LigPeek</span><h1 id="title">LigPeek</h1></div>
   <nav class="local-actions"><a href="https://github.com/sylvestersakyi/ligpeek#open-your-own-trajectory">Analyze your own trajectory</a><button type="button" id="downloadRange">Export interval</button></nav><button id="methodsBtn" class="quiet">Methods &amp; credits</button>
 </header>
 <main>
