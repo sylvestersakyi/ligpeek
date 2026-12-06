@@ -6,6 +6,19 @@ LigPeek gives you a 2D view of which receptor residues your ligand contacts duri
 
 ## Open your own trajectory
 
+### Install with a coding agent
+
+Paste this prompt into a coding agent that can run commands on your computer, such as Codex, Claude Code, Google Antigravity, or GitHub Copilot CLI.
+
+```text
+Install LigPeek from https://github.com/sylvestersakyi/ligpeek on my computer.
+Follow the README and use a fresh Python 3.12 virtual environment.
+Check that `ligpeek --help` works, then run `ligpeek open` and give me
+the local URL so I can open the viewer and load my trajectory.
+```
+
+### Install manually
+
 Clone the repository and install into a fresh environment. The installation has been tested with Python 3.12 on Apple Silicon and Linux x86-64.
 
 ```sh
