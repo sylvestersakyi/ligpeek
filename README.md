@@ -152,6 +152,10 @@ The player audit also checks exported atom identities, geometry and covalent dis
 
 The built Mol* renderer and its third-party notices ship with the Python package. To rebuild it from the readable adapter, use Node 22 or newer and run `npm ci --prefix viewer-build` followed by `npm run build --prefix viewer-build`. For the browser integration test, generate controlled exports with `python tests/test_movie.py --fixtures /tmp/contact-fixtures`. Run `npm run test:browser --prefix viewer-build -- /path/to/full-tyk2-player /path/to/first-100-player /tmp/contact-fixtures`. Set `CHROME_PATH` to a Chrome or Chromium executable, or install the Playwright Chromium build. The tests exercise real canvas picking, exact frame stepping, partner changes, overlapping contacts, ring centroids, interval selection, chunk-boundary seeking, a narrow viewport and the 2D fallback when WebGL is unavailable.
 
+## Development acknowledgment
+
+I designed LigPeek’s workflow for following ligand–residue contacts in 2D and inspecting them in the corresponding 3D trajectory frame. I used OpenAI Codex to implement the viewer and integrate the open-source tools credited below.
+
 ## Scientific software credits
 
 MDAnalysis handles trajectory and topology reading and periodic geometry. RDKit reads the chemical structure and creates the 2D depiction. NetworkX enumerates graph correspondences, and NumPy handles coordinate arrays. Their project licenses apply to those dependencies. The HTML embeds an original first-frame renderer and a generated RDKit drawing. [MDAnalysis citations](https://www.mdanalysis.org/pages/citations/) · [RDKit](https://www.rdkit.org/) · [NetworkX](https://networkx.org/) · [NumPy](https://numpy.org/)
