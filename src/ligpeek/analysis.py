@@ -249,7 +249,7 @@ def analyze(args, stage):
             "chemistry_patterns": "ProLIF 2.2.3 default SMARTS for the listed rules. All matches on the full protein and SDF chemistry graphs.",
             "software": {
                 p: version(p)
-                for p in ("prolif", "MDAnalysis", "rdkit", "numpy", "openmm")
+                for p in ("prolif", "MDAnalysis", "rdkit", "numpy", "networkx", "openmm")
             },
             "observations_by_type": dict.fromkeys(FAMILIES, 0),
             "frames_by_type": dict.fromkeys(FAMILIES, 0),

@@ -156,12 +156,18 @@ The built Mol* renderer and its third-party notices ship with the Python package
 
 I designed LigPeek’s workflow for following ligand–residue contacts in 2D and inspecting them in the corresponding 3D trajectory frame. I used OpenAI Codex to implement the viewer and integrate the open-source tools credited below.
 
+## Citing LigPeek
+
+If you use LigPeek in your research, please cite the version you used. For the scientific methods and software behind your analysis or figures, see [Scientific software credits](#scientific-software-credits).
+
+**Suggested citation (APA style)**
+
+> Sakyi, S. (2026). *LigPeek* (Version 0.5.0b1) [Computer software]. GitHub. https://github.com/sylvestersakyi/ligpeek/tree/v0.5.0b1
+
+GitHub’s **Cite this repository** menu offers APA and BibTeX formats. In a player or downloaded interval, open **Methods & credits** for its recorded versions and references.
+
 ## Scientific software credits
 
-MDAnalysis handles trajectory and topology reading and periodic geometry. RDKit reads the chemical structure and creates the 2D depiction. NetworkX enumerates graph correspondences, and NumPy handles coordinate arrays. Their project licenses apply to those dependencies. The HTML embeds an original first-frame renderer and a generated RDKit drawing. [MDAnalysis citations](https://www.mdanalysis.org/pages/citations/) · [RDKit](https://www.rdkit.org/) · [NetworkX](https://networkx.org/) · [NumPy](https://numpy.org/)
+For contact analysis, see ProLIF for interaction detection and MDAnalysis for trajectory handling. RDKit supplies the ligand chemistry and 2D drawing, Mol* renders the 3D pocket, and MDTraj assigns secondary structure using DSSP. LigPeek connects the views to the same saved frame and lets you follow individual contacts over time.
 
-ProLIF supplies the open-source interaction definitions and detector implementation (Apache 2.0). Cite Cédric Bouysset and Sébastien Fiorucci, *Journal of Cheminformatics* 13, 72 (2021) when using these fingerprints. OpenMM supplies PDB residue templates and MDTraj computes the per-frame DSSP assignments for Cartoon and supplies an independent trajectory validation path. The simplified DSSP classes group helices, extended strands and bridges, and coil. [DSSP method](https://doi.org/10.1002/bip.360221211) [ProLIF paper](https://doi.org/10.1186/s13321-021-00548-6) · [ProLIF interaction reference](https://prolif.readthedocs.io/en/stable/source/modules/interaction-fingerprint.html) · [OpenMM](https://openmm.org/) · [MDTraj](https://mdtraj.org/)
-
-The 3D pocket uses Mol* Canvas3D and a custom shape representation with pickable atom and contact groups. Cite Sehnal et al., *Nucleic Acids Research* 49, W431-W437 (2021). The distributed renderer includes Mol* and the licenses of its bundled dependencies in `assets/third-party-notices.txt`. The 2D pocket contours, time navigation, timeline and analysis integration are original project code. [Mol* paper](https://doi.org/10.1093/nar/gkab314) · [Mol* documentation](https://molstar.org/docs/v5/)
-
-The TYK2–jmc_28 demo uses the Open Free Energy prepared JACS inputs adapted from the public FEP+ benchmark. The 10 ns conventional OpenMM trajectory was generated on Crotone. The public demo contains the binding-pocket coordinates and frame-resolved contacts. [Ross et al. (2023)](https://doi.org/10.1038/s42004-023-01019-9) · [Exact input revision, hashes and license texts](src/ligpeek/assets/tyk2-notices.txt)
+[Full software and development credits](CREDITS.md) · [TYK2 demo data and simulation references](CREDITS.md#tyk2-demo) · [Machine-readable software citation](CITATION.cff)

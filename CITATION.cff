@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use LigPeek in your research, please cite the version you used."
+type: software
+title: LigPeek
+authors:
+  - family-names: Sakyi
+    given-names: Sylvester
+version: 0.5.0b1
+date-released: 2026-12-06
+license: MIT
+repository-code: https://github.com/sylvestersakyi/ligpeek
+url: https://github.com/sylvestersakyi/ligpeek/tree/v0.5.0b1

@@ -4,6 +4,8 @@ import base64
 import html
 from importlib.resources import files
 
+from .credits import report_credits
+
 
 def template(name, manifest=None):
     package = files("ligpeek")
@@ -33,8 +35,13 @@ def template(name, manifest=None):
             "The starting receptor and ligand came from the Open Free Energy prepared JACS set, adapted from "
             'the public FEP+ benchmark. <a href="https://doi.org/10.1038/s42004-023-01019-9">Ross et al. (2023)</a> · '
             '<a href="https://github.com/OpenFreeEnergy/IndustryBenchmarks2024/tree/28bc504031c6096d9da99bb2668a5969ed1308d4/industry_benchmarks/input_structures/prepared_structures/jacs_set/tyk2">Prepared inputs</a></p>'
+            "<p>The Gallicchio Lab builder by Emilio Gallicchio adapts code by Bill Swope. "
+            "It used OpenFF Toolkit and openmmforcefields with Sage 2.0.0, ff14SB and TIP3P water "
+            "with Joung–Cheatham ions. AToM-OpenMM supplied restraint utilities during preparation.</p>"
             "<details><summary>Dataset licenses and input provenance</summary><pre>"
             + html.escape(text)
             + "</pre></details>"
         )
-    return page.replace("<!--PROJECT-NOTICES-->", notices)
+    return page.replace(
+        "<!--PROJECT-NOTICES-->", report_credits(manifest or {}, is_demo) + notices
+    )

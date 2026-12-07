@@ -40,6 +40,11 @@ class PortablePlayerTests(unittest.TestCase):
         self.assertEqual(main(args), 0)
         page = report.read_text()
         m = source_manifest(page)
+        for rendered in (page, (self.bundle / "index.html").read_text()):
+            self.assertIn(f"(Version {m['playerVersion']}) [Computer software]", rendered)
+            self.assertIn("10.25080/majora-629e541a-00e", rendered)
+            self.assertNotIn("TYK2 simulation references", rendered)
+            self.assertNotIn("10.1038/s42004-023-01019-9", rendered)
         self.assertEqual(m["frames"], [[1, 4], [2, 6], [3, 8]])
         src = json.loads(
             (self.bundle / "chunks/0.js")

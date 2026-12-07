@@ -29,6 +29,14 @@ const { chromium } = createRequire(path.resolve(__dirname, "../viewer-build/pack
       await page.locator("#methodsBtn").click();
       const dialog=page.locator("#methods");
       assert.match(await dialog.textContent(),/Ross et al/);
+      assert.ok((await dialog.innerText()).includes("v0.5.0b1"));
+      for (const [group, references] of [
+        ["Scientific software and methods", ["10.1186/s13321-021-00548-6", "10.1002/jcc.21787", "10.25080/majora-629e541a-00e", "10.1002/bip.360221211"]],
+        ["TYK2 simulation references", ["10.1038/s42004-023-01019-9", "10.1021/acs.jctc.3c00039"]]
+      ]) {
+        await dialog.getByText(group, {exact: true}).click();
+        for (const doi of references) assert.ok((await dialog.innerText()).includes(doi), doi);
+      }
       for (const text of ["2024 Open Free Energy","2023 Gregory A. Ross","Permission is hereby granted","Crotone"])
         assert.ok((await dialog.textContent()).includes(text),text);
       await page.locator("#closeMethods").click();

@@ -945,33 +945,12 @@
       );
     for (const rule of Object.keys(m.rules))
       method.append(html("p", rule + " · " + explain({ rule, family: m.rules[rule].interaction })));
-    method.append(
-      html(
-        "p",
-        "LigPeek " +
-          m.playerVersion +
-          " · ProLIF " +
-          m.software.prolif +
-          " · RDKit " +
-          m.software.rdkit +
-          " · MDAnalysis " +
-          m.software.MDAnalysis +
-          " · OpenMM " +
-          m.software.openmm +
-          " · Mol* 5.13.1",
-      ),
-    );
-    const refs = html("p", "Scientific software and methods · ");
-    for (const [label,url] of [
-      ["ProLIF","https://doi.org/10.1186/s13321-021-00548-6"],
-      ["Mol*","https://doi.org/10.1093/nar/gkab314"],
-      ["MDAnalysis","https://www.mdanalysis.org/pages/citations/"],
-      ["RDKit","https://www.rdkit.org/"], ["OpenMM","https://openmm.org/"],
-      ["MDTraj","https://mdtraj.org/"], ["DSSP","https://doi.org/10.1002/bip.360221211"],
-      ["NumPy","https://numpy.org/"], ["NetworkX","https://networkx.org/"]]) {
-      const link=html("a",label); link.href=url; refs.append(link,document.createTextNode("  "));
-    }
-    method.append(refs);
+    const versions = Object.entries(m.software || {})
+      .filter(([name]) => name !== "ligpeek")
+      .map(([name, version]) => name + " " + version);
+    if (m.playerVersion) versions.unshift("LigPeek player data export " + m.playerVersion);
+    versions.push("Mol* 5.13.1");
+    method.append(html("p", versions.join(" · ")));
     const notices = html("a", "Open-source licenses");
     notices.href = "assets/third-party-notices.txt";
     const fonts = html("a", "IBM Plex font license");
